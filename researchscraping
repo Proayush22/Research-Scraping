@@ -1,0 +1,51 @@
+import requests
+from bs4 import BeautifulSoup
+
+import csv
+
+
+url = 'https://help.prusa3d.com/guide/1-introduction_426859'
+page = requests.get(url)
+
+soup = BeautifulSoup(page.content, 'html.parser')
+
+#print(soup.prettify())
+#
+# for article in soup.find_all('article'):
+#     #print(article.get_text() + '\n')
+#     for h2 in article.find_all('h2'):
+#         print("TITLE STUFF" + h2.get_text() + '\n')
+#     for strong in article.find_all('strong'):
+#         print("WARNING STUFF" + strong.get_text() + '\n')
+#     for div in article.find_all('sc-4c3ecd73-0 dGzYRP'):
+#         print("TEXT" + div.get_text() + '\n')
+
+substep = []
+steptext = []
+stepnumber = []
+
+for div in soup.find_all(class_="sc-352f3777-0 sc-6d518943-10 lkqyjJ eNlkxL"):
+    string = div.get_text()
+    substring = string.split()
+    stepnumber.append(substring[1])
+
+for div in soup.find_all(class_="sc-6d518943-8 chWHYM"):
+    #string = div.get_text()
+    string = div.text
+    steptext.append(string)
+
+
+
+print(stepnumber)
+print(steptext)
+# STEP NUMBER class="sc-352f3777-0 sc-6d518943-10 lkqyjJ eNlkxL"
+# STEP TEXT class="sc-6d518943-8 chWHYM"
+# SUBSTEP-TEXT class="sc-4c3ecd73-0 dGzYRP"
+
+file_name = 'prusa3d.csv'
+
+with open(file_name, 'w') as file:
+    writer = csv.writer(file)
+    writer.writerow(["Substep", "Step Text"])
+    for i in range(len(stepnumber)):
+        writer.writerow([stepnumber[i], steptext[i]])
